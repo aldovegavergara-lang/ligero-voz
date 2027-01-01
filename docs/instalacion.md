@@ -10,21 +10,27 @@ For the rules-only demo, run `python3 -I -B demo.py` from the repository root wi
 - Python 3.12 for installation, Xcode Command Line Tools to compile the verifier, and `/usr/bin/sandbox-exec`. The installed runtime uses a private interpreter.
 - A local volume with room for the original files and about 3.14 GiB for the prepared installation. Choose a permanent location. If you need to move it, reinstall into a fresh directory.
 
-## 1. Prepare local files
+## Offline kit
 
-Download the source archive and `ligero-runtime-macos-arm64.tar.gz` from [release v0.1.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.1.0). Extract the source and leave the runtime archive compressed. Create a sibling folder named `modelos`. The commands assume this layout.
+Allow 11 GiB of free space for the download, extraction and installation. On a connected computer, download both parts and SHA256SUMS from [v0.2.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.2.0) into an empty directory. Alternatively, use the GitHub CLI once.
 
-```text
-workspace/
-├── ligero-voz-0.1.0/             # Run commands here
-├── ligero-runtime-macos-arm64.tar.gz
-└── modelos/
-    ├── small/
-    ├── qwen/
-    └── voice/
+```bash
+gh release download v0.2.0 -R aldovegavergara-lang/ligero-voz -D kit
 ```
 
-Review each model's terms and use the exact revisions below. Download the listed files manually. The installer and inference engines do not fetch files. Place each file directly in its destination folder, keeping the filename and dropping any upstream directory prefix.
+Transfer the kit directory to the offline Mac. Run these commands from its parent directory. Stop if verification fails. The hashes check integrity, not publisher identity.
+
+```bash
+cd kit && shasum -a 256 -c SHA256SUMS &&
+  cat ligero-voz.tar.part01 ligero-voz.tar.part02 | tar -xf - &&
+  ./ligero-voz/install-offline
+```
+
+If you already have the joined file, extract it with `tar -xf ligero-voz.tar` in an empty directory and run `./ligero-voz/install-offline`. The installer checks all inputs and tests the new installation. Launch with `./mi-ligero/iniciar --texto`. For the remaining examples, enter the source folder with `cd ligero-voz` and set `runtime=./ligero-runtime-macos-arm64.tar.gz`. For Paulina, use `./modelos` as the model directory in the kit.
+
+## Model provenance
+
+The kit already includes prepared weights. For a manual build from source, use the v0.2.0 source, the [v0.1.0 native runtime](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.1.0) and the following upstream files. Put the runtime and a modelos directory alongside the source folder. Drop upstream directory prefixes. See [model credits and changes](../THIRD_PARTY.md#offline-kit-weights).
 
 | Pinned source | Upstream files | Destination |
 |---|---|---|
@@ -38,7 +44,7 @@ Use regular files on local storage. Avoid symbolic links and cloud placeholders.
 
 The installer also accepts preprocessed weights matching [models.json](../tools/models.json). Installation was tested with local copies of these prepared weights. Conversion from the full upstream weights requires the exact revisions above and has not been verified end to end.
 
-## 2. Install and verify
+## Manual installation only
 
 Run these commands from the source directory as a regular user. Compare the two hashes before installing. The destination directory must not already exist.
 
@@ -52,7 +58,7 @@ python3.12 -I -B tools/instalar.py "$runtime" ../modelos ../mi-ligero
 
 The installer verifies the package hash, creates the directory, builds the native verifier, and runs a self-test. On failure it removes only the newly created directory. If macOS displays a warning, review the source, signature, and system policy before proceeding. Leave system protections enabled.
 
-## 3. Ask a question in Spanish
+## Ask a question in Spanish
 
 ```bash
 ../mi-ligero/iniciar --texto
@@ -71,7 +77,7 @@ install -m 600 pregunta.wav ../mi-ligero/audio/pregunta.wav
 
 The file stays in the audio directory until you remove it.
 
-## 4. Check isolation and run the benchmark
+## Check isolation and run the benchmark
 
 ```bash
 python3.12 -I -B tests/aislamiento.py ../mi-ligero
@@ -80,9 +86,9 @@ python3.12 -I -B tools/medir.py resultado ../mi-ligero/iniciar
 
 The monitor writes `resultado.json`. If a content check fails, inspect the turn number and response in the JSON. The [default run](mediciones.md) had five such failures. Running `../mi-ligero/iniciar` without arguments runs the benchmark without the monitor and prints JSON to stdout.
 
-## 5. Compare caller voices
+## Compare caller voices
 
-By default, Lola voices both the caller and the agent. If the Paulina voice is already available on your Mac, install to a second location to use Paulina as the caller. Keep the same shell session so the `runtime` variable from step 2 is available.
+By default, Lola voices both the caller and the agent. If the Paulina voice is already available on your Mac, install to a second location to use Paulina as the caller. Keep the same shell session so the `runtime` variable from setup is available.
 
 ```bash
 python3.12 -I -B tools/instalar.py "$runtime" ../modelos ../ligero-paulina --paulina

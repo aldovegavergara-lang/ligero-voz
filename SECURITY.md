@@ -4,7 +4,7 @@
 
 ## Controls in the full runtime
 
-- Download the runtime and models separately. The installer reads local files and checks their hashes. The engines communicate through pipes and need no HTTP server or API key.
+- The offline kit includes the runtime and prepared models. The installer reads local files and checks their hashes. The engines communicate through pipes and need no HTTP server or API key.
 - The tokenizer adapter has no download support. The bundled MLX build disables distributed backends. Pocket TTS uses local files and a fixed voice.
 - The launcher clears inherited environment variables for the engine and creates a private temporary directory. The Python processes disable core dumps. Two macOS sandbox profiles restrict networking, writes, process execution, and access to selected services. Read permissions depend on the mode.
 - A native verifier checks the runtime tree before Python starts. The Python verifier then checks the full inventory. The runtime opens WAV files inside the sandbox and validates the filename, owner, permissions, link count, format, and size.

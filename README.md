@@ -2,7 +2,7 @@
 
 **A local test bench for Spanish voice agents on Apple Silicon.** Can an agent remember a correction, answer quickly, and stop speaking when interrupted? Ligero Voz lets you test all three on your Mac.
 
-[Quick start](#quick-start) · [Voice setup](docs/instalacion.md) · [Architecture](docs/arquitectura.md) · [Benchmarks](docs/mediciones.md) · [Download v0.1.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.1.0)
+[Quick start](#quick-start) · [Voice setup](docs/instalacion.md) · [Architecture](docs/arquitectura.md) · [Benchmarks](docs/mediciones.md) · [Offline kit v0.2.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.2.0)
 
 ## Quick start
 
@@ -72,7 +72,7 @@ Latency ends when the first audio samples cross the detection threshold in memor
 ## What's included
 
 - **Source code** for the demo, coordinator, speech detector, rules, Rust adapters, and integrity checks.
-- **A macOS arm64 runtime** with a private interpreter, native libraries, Metal acceleration, and speech detection. [Download the main models separately](docs/instalacion.md).
+- **A macOS arm64 runtime** with a private interpreter, native libraries, Metal acceleration, and speech detection. The [offline kit](docs/instalacion.md) includes Whisper Small, Qwen3.5 4B 4-bit, Pocket TTS Spanish and Lola. Git clones and GitHub source archives contain code and documentation only.
 - **Technical documentation** with [four detailed diagrams](docs/arquitectura.md), [security limits](SECURITY.md), and [third-party notices](THIRD_PARTY.md).
 
 ### Run the tests without models
