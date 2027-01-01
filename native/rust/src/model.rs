@@ -15,7 +15,7 @@ use ptts::tts_model::{MimiEnc, TTSModel, TTSState};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::TryRecvError;
+
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use xn::{BackendQ, Tensor, WithDTypeF};
@@ -342,7 +342,7 @@ impl<Q: CpuBackend> TtsModel<Q> {
         log::info!("Prompting text took {} ms", start.elapsed().as_millis());
 
         let sample_rate = self.sample_rate();
-        let (latent_tx, latent_rx) = std::sync::mpsc::channel::<Option<Tensor<Q::T, Q::B>>>();
+        let (latent_tx, latent_rx) = std::sync::mpsc::sync_channel::<Option<Tensor<Q::T, Q::B>>>(1);
         let (generated, decoded) = std::thread::scope(|s| {
             let decoder = s.spawn(move || self.decode_worker(latent_rx, on_chunk));
             let generated = self.autoregressive_generation(
@@ -376,7 +376,7 @@ impl<Q: CpuBackend> TtsModel<Q> {
         state: &mut TTSState<Q>,
         max_gen_len: usize,
         frames_after_eos: usize,
-        latent_tx: &std::sync::mpsc::Sender<Option<Tensor<Q::T, Q::B>>>,
+        latent_tx: &std::sync::mpsc::SyncSender<Option<Tensor<Q::T, Q::B>>>,
         stop: &AtomicBool,
     ) -> Result<()> {
         let mut previous: Option<Tensor<Q::T, Q::B>> = None;
@@ -427,7 +427,7 @@ impl<Q: CpuBackend> TtsModel<Q> {
         Ok(())
     }
 
-    /// Decodes the latents as they come, as many as are queued in one call, and hands the audio
+    /// Decodes the latents as they come, one per callback, and hands the audio
     /// to `on_chunk`. Returns the number of samples decoded.
     fn decode_worker(
         &self,
@@ -441,20 +441,7 @@ impl<Q: CpuBackend> TtsModel<Q> {
         let mut fade_in = true;
         let mut total = 0;
         while let Ok(Some(latent)) = latent_rx.recv() {
-            let mut latents = vec![latent];
-            let mut finished = false;
-            loop {
-                match latent_rx.try_recv() {
-                    Ok(Some(latent)) => latents.push(latent),
-                    Ok(None) | Err(TryRecvError::Disconnected) => {
-                        finished = true;
-                        break;
-                    }
-                    Err(TryRecvError::Empty) => break,
-                }
-            }
-            let refs: Vec<&Tensor<Q::T, Q::B>> = latents.iter().collect();
-            let batch = Tensor::cat(&refs, 1)?;
+            let batch = latent;
             let audio = self.model.decode_latent(&batch, &mut mimi_state)?;
             let mut pcm = audio.to_vec()?;
             if fade_in {
@@ -470,9 +457,7 @@ impl<Q: CpuBackend> TtsModel<Q> {
             }
             total += pcm.len();
             on_chunk(&pcm)?;
-            if finished {
-                break;
-            }
+
         }
         Ok(total)
     }

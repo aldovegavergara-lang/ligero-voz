@@ -21,3 +21,9 @@ Your terminal may retain text and filenames. WAV input stays on disk. Forced ter
 ## Reporting an issue
 
 For routine bugs, open an issue with the version, environment, and a synthetic example. Keep recordings, credentials, personal paths, and other people's data out of public reports. For sensitive findings, contact the maintainer privately before sharing details.
+
+## Hands-free app
+
+Opening the app requests microphone access and starts listening when authorized. The audio path uses local pipes and in-memory playback. The UI displays recognized speech and answers. Pause or quit before discussing sensitive material. Turn discard changes the conversation context and does not guarantee secure memory erasure. Bystanders and speaker output can affect recognition.
+
+The Swift client launches the adjacent engine before applying its own network denial through the deprecated macOS sandbox_init API. It exits if that restriction fails. The UI is outside the engine's filesystem policy. Protect the entire installation directory, including the launcher and adjacent motor directory. The local Rust build is trusted input to the seal. An ad hoc code signature cannot establish the author's identity. These controls do not cover the operating system, build tools, or other apps.

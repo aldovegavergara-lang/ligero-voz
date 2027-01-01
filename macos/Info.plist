@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>Ligero</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.ligero.voz</string>
+	<key>CFBundleName</key>
+	<string>Ligero Voz</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleVersion</key>
+	<string>3</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Escucha automáticamente al abrir la app. El audio se procesa en esta Mac. Puedes pausar el micrófono en cualquier momento.</string>
+</dict>
+</plist>

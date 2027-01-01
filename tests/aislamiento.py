@@ -34,11 +34,11 @@ with tempfile.TemporaryDirectory(prefix="voz-", dir="/private/tmp") as tm:
 
     assert test(outer, [probe]).strip() == "ok"
     print("verificador OK")
-    for mode in ([], ["--texto"], ["--wav"]):
+    for mode in ([], ["--texto"], ["--wav"], ["--vivo"]):
         out = test(outer, [root / "env/bin/python", root / "runner.py", *mode])
         policy = out.split("\n", 1)[1]
         files = [root / "sellar.py", root / "manifest.json", root / "runner.py"]
-        if mode:
+        if mode and mode != ["--vivo"]:
             files.extend(
                 [root / "app/voice/lola.safetensors", root / "app/voice/model.safetensors"]
             )

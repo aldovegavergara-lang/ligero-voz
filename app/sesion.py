@@ -3,7 +3,7 @@ from pathlib import Path
 
 app = Path(__file__).resolve().parent
 venv = app.parent / "env"
-written = sys.argv[1:] in (["--texto"], ["--wav"])
+written = sys.argv[1:] in (["--texto"], ["--wav"], ["--vivo"])
 if not written and sys.argv[1:] not in ([], ["--check"]):
     raise PermissionError()
 resource.setrlimit(resource.RLIMIT_CORE, (0, 0))

@@ -25,7 +25,7 @@ m.load_weights(list(weights.items()), strict=True)
 m.eval()
 del weights
 mx.eval(m.parameters())
-system = "Conversas por voz en español de Chile. Responde en tres a siete palabras, salvo si te piden un resumen. Habla con calidez, sin exclamaciones. Si te dan un dato confirma únicamente lo nuevo. Evita recitar el plan. Si preguntan, contesta solo lo pedido. Aplica las correcciones. Si falta un dato di «No me lo dijiste». Solo para un resumen incluye lugar, día y todos los acuerdos actuales en una frase. Escribe números con palabras."
+system = "Conversas por voz en español de Chile. Usa las palabras y frases necesarias para explicar bien la idea. Empieza con una frase breve que responda directamente. Adapta el detalle a la pregunta, sin relleno ni repeticiones. Una pregunta simple admite una respuesta breve. No tienes un límite de palabras. Habla con calidez, sin exclamaciones. Si te dan un dato confirma únicamente lo nuevo. Evita recitar el plan. Si preguntan, contesta solo lo pedido. Aplica las correcciones. Si falta un dato di «No me lo dijiste». Cuando resumas el plan, incluye los datos acordados. Escribe números con palabras."
 
 
 def emit(**kw):
@@ -44,7 +44,15 @@ pending = None
 candidate = None
 
 
-def reply(q):
+def release():
+    global m,cache,t,committed,pending,candidate
+    mx.synchronize()
+    m=cache=t=committed=None
+    pending=candidate=None
+    mx.clear_cache()
+
+
+def reply(q, speak=None):
     global committed, pending, candidate
     start = now()
     if pending is not None and q["accept"] == pending:
@@ -73,7 +81,9 @@ def reply(q):
         return mx.argmax(m(x, cache=current)[:, -1, :], axis=-1, keepdims=True)
 
     x = step(x)
-    for _ in range(52):
+    sent = 0
+    # Bound pathological generation, independently of word count.
+    for _ in range(1024):
         y = step(x)
         mx.async_eval(y)
         tok = x.item()
@@ -82,10 +92,13 @@ def reply(q):
             break
         ids.append(tok)
         out = t.decode(ids).strip()
-        if out.endswith((".", "!", "?")):
-            break
+        if speak and len(out)>sent and (out.endswith((".", "!", "?")) or (len(out)-sent>=36 and out.endswith((",", ":", ";")))) :
+            piece = out[sent:].strip()
+            if piece and not speak(piece):
+                return dict(text=out,end="text",cancelled=True)
+            sent=len(out)
         x = y
-    return dict(text=out, end=end, sec=now() - start)
+    return dict(text=out, remaining=out[sent:], end=end, sec=now() - start)
 
 
 if __name__ == "__main__":

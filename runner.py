@@ -13,7 +13,7 @@ if any(k in sys.modules for k in ("_socket", "socket", "ssl", "_ssl", "_hashlib"
 for item in (root, app, venv):
     if item.stat().st_uid != os.getuid() or item.stat().st_mode & 0o077:
         raise PermissionError(item.name)
-written = sys.argv[1:] in (["--texto"], ["--wav"])
+written = sys.argv[1:] in (["--texto"], ["--wav"], ["--vivo"])
 if not written and sys.argv[1:] not in ([], ["--check"]):
     raise PermissionError("Solo se permite la prueba local.")
 import ctypes as c
@@ -123,7 +123,7 @@ def run(tmp):
         ("VOICE", app / "voz"),
     ]:
         profile = profile.replace(k, quoted(x))
-    if written:
+    if written and sys.argv[1] != "--vivo":
         profile += (
             "\n(deny process-exec (literal "
             + quoted(app / "voz")

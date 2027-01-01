@@ -121,7 +121,7 @@ def generate_caller(app):
             (folder / f"{index}.pcm").write_bytes(samples[: last + 102].tobytes())
 
 
-def install(bundle, source, dest, paulina=False):
+def install(bundle, source, dest, paulina=False, hands_free=False):
     if (
         sys.version_info < (3, 12)
         or platform.system() != "Darwin"
@@ -150,6 +150,12 @@ def install(bundle, source, dest, paulina=False):
         shutil.copyfile(SOURCE / "app/guion.json", app / "guion.json")
         for name in ("voz", "vad.bin"):
             (dest / name).rename(app / name)
+        if hands_free:
+            adapter = SOURCE / "native/rust/target/release/pocket-tts"
+            if not adapter.is_file() or adapter.is_symlink():
+                raise ValueError("Build the hands-free adapter first")
+            shutil.copyfile(adapter, app / "voz")
+            subprocess.run(["/usr/bin/codesign", "--verify", "--strict", app / "voz"], check=True)
         config = (SOURCE / "app/voz.yaml").read_text()
         voice = str(app / "voice")
         for name in ("model.safetensors", "tokenizer.json"):
@@ -189,9 +195,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Preparar el ensayo con Paulina instalada en macOS",
     )
+    parser.add_argument("--hands-free", action="store_true", help="Use the locally built streaming adapter")
     args = parser.parse_args()
     if args.destino.is_symlink():
         parser.error("Destino no permitido")
     install(
-        args.runtime, args.modelos.resolve(strict=True), args.destino.resolve(), args.paulina
+        args.runtime, args.modelos.resolve(strict=True), args.destino.resolve(), args.paulina, args.hands_free
     )

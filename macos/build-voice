@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../native/rust"
+export CARGO_TARGET_DIR="$PWD/target"
+export RUSTFLAGS="--remap-path-prefix=$HOME=/local"
+cargo build --release --offline --locked --features accelerate -j 3
+codesign --verify --strict target/release/pocket-tts

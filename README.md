@@ -4,6 +4,10 @@
 
 [Quick start](#quick-start) · [Voice setup](docs/instalacion.md) · [Architecture](docs/arquitectura.md) · [Benchmarks](docs/mediciones.md) · [Offline kit v0.2.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.2.0)
 
+## Talk to Lola on your Mac
+
+[Build the hands-free app from source](docs/hands-free.md) to speak without holding a button, interrupt playback, or switch to written answers and transcription. The app uses the v0.2.0 kit for models and runtime. It requires an additional local Rust and Swift build. Opening the app activates the microphone after permission.
+
 ## Quick start
 
 Run this from the repository root with Python 3.10 or later. The demo uses Spanish rules and requires no model downloads, extra packages, or account.
@@ -49,6 +53,7 @@ flowchart LR
 
 | Mode | What you get |
 |---|---|
+| Hands-free Mac app | Automatic turn detection, progressive speech, explicit turn discard and adjustable pause length. |
 | Text chat | Up to 24 turns per session. Qwen loads on the first question the rules cannot answer. |
 | WAV input | A written answer to a local recording up to 29 seconds long. |
 | Voice benchmark | A synthetic 24-turn conversation with four interruptions and a fifth cut during a replay of the summary. |

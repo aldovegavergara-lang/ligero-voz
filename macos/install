@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+umask 077
+if [ "$#" -ne 3 ]; then
+  echo 'Usage: macos/install RUNTIME.tar.gz MODELS NEW_DIRECTORY' >&2
+  exit 2
+fi
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+"$root/macos/build-voice"
+mkdir -m 700 "$3"
+dest=$(cd "$3" && pwd -P)
+python3.12 -I -B "$root/tools/instalar.py" "$1" "$2" "$dest/motor" --hands-free
+app="$dest/Ligero Voz.app"
+tmp=$(mktemp -d "$dest/.build.XXXXXXXX")
+trap 'rm -f "$tmp/guard.o" "$tmp/echo.o" "$tmp/silero.o"; rmdir "$tmp"' EXIT
+cd "$root/macos"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp Info.plist "$app/Contents/"
+cp "$dest/motor/app/vad.bin" "$app/Contents/Resources/"
+for name in guard echo silero; do
+  clang -O3 -DACCELERATE_NEW_LAPACK -c "$name.c" -o "$tmp/$name.o"
+done
+swiftc -O "$tmp"/*.o main.swift Endpoint.swift -framework Accelerate -o "$app/Contents/MacOS/Ligero"
+codesign -s - -f --options runtime --entitlements mic.plist "$app"
+codesign --verify --strict "$app"
+printf 'Installed. Open %s to start listening.\n' "$app"
