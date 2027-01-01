@@ -1,24 +1,25 @@
-# Procedencia y distribución
+# Components and distribution
 
-Este repositorio publica código y resultados para inspección. Los componentes de terceros conservan sus propias condiciones. Esta versión no añade una licencia general para el código original.
+This repository publishes code and results for inspection. Third-party components retain their own terms. This release does not grant a general license for the original code.
 
-| Componente | Procedencia y cambios |
+| Component | Source and modifications |
 |---|---|
-| Pocket TTS | [Kyutai](https://github.com/kyutai-labs/pocket-tts). Adaptación Rust local para texto por tubería, cancelación y vocabulario JSON. [Aviso MIT](native/rust/LICENSE). |
-| Tokenización | [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers). Adaptador Rust mínimo. Las versiones y características están fijadas en los dos proyectos Cargo. |
-| Reglas en español | [num2words](https://github.com/savoirfairelinux/num2words), versión 0.5.14. Se incluye una selección de fuentes que expone la variante española. [LGPL](licenses/num2words-LGPL.txt). |
-| Voz y texto | [MLX](https://github.com/ml-explore/mlx), [MLX LM](https://github.com/ml-explore/mlx-lm), [CTranslate2](https://github.com/OpenNMT/CTranslate2) y [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Se redujeron módulos y dependencias. El parche de MLX se encuentra en native/. |
-| Detector | [Silero VAD](https://github.com/snakers4/silero-vad). Parámetros derivados del ONNX distribuido en Pipecat 1.4.0, con inferencia local en NumPy. [Licencia de Silero](https://github.com/snakers4/silero-vad/blob/master/LICENSE). |
-| Guion y audio | El guion es sintético. La instalación genera el audio de ensayo en memoria. Whisper, Qwen, la voz Lola y el modelo de síntesis se obtienen por separado con las condiciones de sus respectivos autores. |
+| Pocket TTS | [Kyutai](https://github.com/kyutai-labs/pocket-tts). Local Rust adaptation with piped text input, cancellation, and JSON vocabulary support. [MIT notice](native/rust/LICENSE). |
+| Tokenization | [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers). Minimal Rust adapter. The two Cargo projects specify versions and features. |
+| Spanish rules | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14. The bundled source subset exposes Spanish number conversion. [LGPL](licenses/num2words-LGPL.txt). |
+| Speech and text | [MLX](https://github.com/ml-explore/mlx), [MLX LM](https://github.com/ml-explore/mlx-lm), [CTranslate2](https://github.com/OpenNMT/CTranslate2), and [faster-whisper](https://github.com/SYSTRAN/faster-whisper). The runtime uses a reduced set of modules and dependencies. See the [MLX patch](native/mlx-0.33.0.patch). |
+| Speech detection | [Silero VAD](https://github.com/snakers4/silero-vad). Parameters derived from the ONNX model distributed with Pipecat 1.4.0. Inference runs locally in NumPy. [Silero license](https://github.com/snakers4/silero-vad/blob/master/LICENSE). |
+| Script and audio | The script is fictional. Lola generates caller audio in memory by default. The optional Paulina setup creates local audio files during installation. Obtain Whisper, Qwen, the Lola voice, and the synthesis model separately under their respective terms. |
 
-El archivo nativo contiene su directorio de licencias, incluidos avisos de Python, NumPy, bibliotecas de inferencia y dependencias Rust. Incluye un intérprete reducido, módulos Python, bibliotecas arm64, kernels Metal, el detector y ejecutables compilados. Las fuentes incluidas permiten revisar adaptadores y cambios propios. La compilación reproducible de todo el entorno desde cero queda pendiente.
+The native archive includes a licenses directory with notices for Python, NumPy, inference libraries, and Rust dependencies. It contains a reduced interpreter, Python modules, arm64 libraries, Metal kernels, the speech detector, and compiled executables. The repository includes sources for reviewing the adapters and local modifications. A reproducible build of the entire environment from scratch remains open work.
 
-## Para revisar el código nativo
+## Reviewing the native code
 
-- `native/inicio.c` restringe el intérprete a las rutas previstas. `native/pre.c` se compila al instalar con una lista de huellas generada localmente.
-- `native/lex` expone la biblioteca de tokenización. `native/rust` recibe texto y genera muestras o una confirmación de corte.
-- `native/mlx-0.33.0.patch` documenta los cambios sobre MLX. Los demás módulos reducidos están en el archivo de ejecución de la versión.
-- Los comandos siguientes requieren un toolchain Rust y dependencias disponibles en la caché local.
+- [inicio.c](native/inicio.c) restricts the interpreter to expected paths. The installer compiles [pre.c](native/pre.c) with a locally generated list of hashes.
+- [native/lex](native/lex) exposes the tokenizer library. [native/rust](native/rust) accepts text and returns samples or a cancellation acknowledgment.
+- The release archive contains the other reduced modules.
+
+To build the Rust components offline, install a Rust toolchain and populate the local dependency cache first.
 
 ```bash
 cargo build --locked --offline --release --manifest-path native/lex/Cargo.toml

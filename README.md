@@ -1,12 +1,12 @@
 # Ligero Voz
 
-**Un laboratorio de voz en español para Apple Silicon.** Prueba si un agente recuerda una corrección, cuánto tarda en responder y qué ocurre cuando le hablas encima. Los modelos se ejecutan en tu Mac.
+**A local test bench for Spanish voice agents on Apple Silicon.** Can an agent remember a correction, answer quickly, and stop speaking when interrupted? Ligero Voz lets you test all three on your Mac.
 
-[Probar en texto](#en-un-minuto) · [Instalar voz](docs/instalacion.md) · [Ver diagramas](docs/arquitectura.md) · [Consultar resultados](docs/mediciones.md) · [Descargar v0.1.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.1.0)
+[Quick start](#quick-start) · [Voice setup](docs/instalacion.md) · [Architecture](docs/arquitectura.md) · [Benchmarks](docs/mediciones.md) · [Download v0.1.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.1.0)
 
-## En un minuto
+## Quick start
 
-Con Python 3.10 o posterior, desde la carpeta del proyecto. Esta demo usa reglas en español y no requiere modelos, paquetes adicionales ni una cuenta.
+Run this from the repository root with Python 3.10 or later. The demo uses Spanish rules and requires no model downloads, extra packages, or account.
 
 ```bash
 python3 -I -B demo.py <<'FIN'
@@ -19,64 +19,66 @@ Si salgo a las nueve y media y viajo media hora, ¿a qué hora llego?
 FIN
 ```
 
-```text
-Entendido, el paseo es el miércoles.
-Ya, entonces el viernes.
-El viernes.
-En el parque.
-No me lo dijiste.
-A las diez.
-```
+The speaker moves a Wednesday outing to Friday, then asks about the day, place, and time. The final question asks when a half-hour trip starting at 9:30 ends.
 
-El cambio de día conserva el lugar. La hora queda sin definir hasta que se aporta un dato. Para preguntas abiertas se necesita la [instalación completa](docs/instalacion.md).
+| Actual Spanish output | English translation |
+|---|---|
+| Entendido, el paseo es el miércoles. | Got it, the outing is on Wednesday. |
+| Ya, entonces el viernes. | Okay, Friday it is. |
+| El viernes. | Friday. |
+| En el parque. | At the park. |
+| No me lo dijiste. | You haven't told me. |
+| A las diez. | At ten. |
 
-## Sigue el recorrido de una frase
+Changing the day leaves the location intact. The agent also distinguishes a missing start time from an arrival time it can calculate. For open-ended questions, follow the [full setup guide](docs/instalacion.md).
+
+## How it works
 
 ```mermaid
 flowchart LR
-    A["Texto"] --> C{"¿Bastan las reglas?"}
-    B["WAV local"] --> V["Silero · voz"] --> W["Whisper Small"] --> C
-    C -->|Sí| R["Hechos y cálculo"]
+    A["Text"] --> C{"Can rules answer?"}
+    B["Local WAV"] --> V["Silero · speech detection"] --> W["Whisper Small"] --> C
+    C -->|Yes| R["Facts and arithmetic"]
     C -->|No| Q["Qwen3.5 · 4B · MLX"]
-    R --> T["Respuesta escrita"]
+    R --> T["Text response"]
     Q --> T
-    T -->|Ensayo| L["Pocket TTS · Lola"]
-    L --> P["PCM 24 kHz en memoria"]
-    V -.->|Interrupción durante el ensayo| L
+    T -->|Benchmark| L["Pocket TTS · Lola"]
+    L --> P["24 kHz PCM in memory"]
+    V -.->|Interrupt during benchmark| L
 ```
 
-| Para qué sirve | Qué se obtiene |
+| Mode | What you get |
 |---|---|
-| Conversar por escrito | Hasta 24 turnos. Qwen se carga cuando las reglas dejan de bastar. |
-| Hacer una pregunta por audio | Un WAV local de hasta 29 segundos entra y la respuesta sale por texto. |
-| Medir la voz | Una conversación sintética de 24 turnos, cuatro interrupciones y una repetición del resumen para un quinto corte. |
-| Revisar lo que ocurre | Un JSON con las respuestas, latencia por turno, muestras de audio, CPU y memoria estimada. |
+| Text chat | Up to 24 turns per session. Qwen loads on the first question the rules cannot answer. |
+| WAV input | A written answer to a local recording up to 29 seconds long. |
+| Voice benchmark | A synthetic 24-turn conversation with four interruptions and a fifth cut during a replay of the summary. |
+| Performance report | JSON with responses, per-turn latency, audio sample counts, CPU time, and estimated memory use. |
 
-El ensayo produce audio en memoria. El proyecto no abre el micrófono, reproduce por altavoz ni realiza llamadas. Las voces de entrada se generan localmente. No se distribuyen grabaciones de conversaciones.
+The benchmark generates and processes audio in memory. It does not use a microphone, play through speakers, or make phone calls. The distribution contains no recorded conversations.
 
-## Resultados que se pueden revisar
+## What changed when we switched voices?
 
-**La misma pregunta puede cambiar de resultado al cambiar la voz.** En un MacBook Pro M1 Pro, el mismo guion dio estos resultados con dos interlocutoras sintéticas. Lola generó las respuestas en ambos ensayos.
+On a MacBook Pro with an M1 Pro chip, we ran the same Spanish script with two synthetic callers. Lola voiced the agent in both runs.
 
-| Voz de entrada | Turnos que pasaron los criterios | Mediana | Bajo un segundo | Cortes confirmados |
+| Caller | Turns passing content checks | Median time to first audio | Under one second | Confirmed interruptions |
 |---|---:|---:|---:|---:|
-| Paulina, opción de macOS | 24/24 | 766 ms | 21/24 | 5/5 |
-| Lola, opción por defecto | 19/24 | 560 ms | 23/24 | 5/5 |
+| Paulina, optional macOS voice | 24/24 | 766 ms | 21/24 | 5/5 |
+| Lola, default | 19/24 | 560 ms | 23/24 | 5/5 |
 
-En el ensayo más rápido, el agente perdió un ingrediente y confundió el transporte. Puedes revisar las [48 respuestas](docs/resultados.json) y repetir el guion en tu equipo.
+The faster run dropped an item from the food list and misunderstood how the group planned to travel. Read [all 48 responses in Spanish](docs/resultados.json) or [see the five failures explained in English](docs/mediciones.md).
 
-La latencia termina cuando el motor entrega las primeras muestras audibles. Una conversación por micrófono, altavoz o teléfono añade otras demoras. El [informe](docs/mediciones.md) incluye el método, las respuestas y los turnos que fallaron.
+Latency ends when the first audio samples cross the detection threshold in memory. A microphone, speakers, or a phone connection would add delays.
 
-## Qué incluye la descarga
+## What's included
 
-- **Código fuente** con demo, coordinador, detector, reglas, adaptadores nativos en Rust y controles de integridad.
-- **Paquete para macOS arm64** con intérprete privado, bibliotecas, aceleración Metal, detector y motores nativos. La instalación de voz requiere los [modelos por separado](docs/instalacion.md).
-- **Documentación técnica** con [cuatro diagramas](docs/arquitectura.md), [límites de seguridad](SECURITY.md) y [procedencia de componentes](THIRD_PARTY.md).
+- **Source code** for the demo, coordinator, speech detector, rules, Rust adapters, and integrity checks.
+- **A macOS arm64 runtime** with a private interpreter, native libraries, Metal acceleration, and speech detection. [Download the main models separately](docs/instalacion.md).
+- **Technical documentation** with [four detailed diagrams](docs/arquitectura.md), [security limits](SECURITY.md), and [third-party notices](THIRD_PARTY.md).
 
-### Pruebas sin modelos
+### Run the tests without models
 
 ```bash
 python3.12 -I -B -m unittest discover -s tests
 ```
 
-Esta edición es experimental. La distribución tiene firma local ad hoc. Antes de trabajar con información sensible, revisa la [frontera de confianza](SECURITY.md).
+This is an experimental release with ad hoc code signatures. Review the [trust boundaries](SECURITY.md) before using sensitive data.

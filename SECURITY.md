@@ -1,23 +1,23 @@
-# Seguridad y límites de confianza
+# Security and trust boundaries
 
-**Estado experimental.** Usa datos sintéticos o de bajo riesgo. Antes de un despliegue crítico, valida el sistema anfitrión, la distribución de los modelos, la firma del software y la salida de tráfico desde un punto de observación independiente.
+**Experimental release.** Use synthetic or low-risk data. Before a critical deployment, verify the host, model supply chain, and code signatures. Monitor outbound traffic from an independent system.
 
-## Qué cubre el diseño
+## Controls in the full runtime
 
-- Las descargas se hacen por separado. El instalador consume archivos locales y comprueba sus huellas. El motor usa tuberías de proceso y no necesita un servidor HTTP ni una clave de API.
-- Se eliminó el soporte de descarga del adaptador de tokenización. La variante de MLX de la distribución desactiva componentes distribuidos. La configuración de Pocket usa archivos locales y una voz fija.
-- El lanzador vacía las variables de entorno heredadas para el motor, desactiva volcados de núcleo en los procesos Python y crea un temporal privado. Dos perfiles de macOS restringen red, escrituras, ejecución y acceso a determinados servicios. Las reglas de lectura dependen del modo.
-- El verificador nativo controla el árbol de ejecución previo a Python. Después se contrasta el inventario completo. Las entradas WAV se abren dentro del aislamiento y se validan por nombre, propietario, permisos, enlaces, formato y tamaño.
-- El modo de ensayo utiliza un guion inventado. El monitor conserva las respuestas sintéticas y datos de rendimiento en el archivo que elijas.
+- Download the runtime and models separately. The installer reads local files and checks their hashes. The engines communicate through pipes and need no HTTP server or API key.
+- The tokenizer adapter has no download support. The bundled MLX build disables distributed backends. Pocket TTS uses local files and a fixed voice.
+- The launcher clears inherited environment variables for the engine and creates a private temporary directory. The Python processes disable core dumps. Two macOS sandbox profiles restrict networking, writes, process execution, and access to selected services. Read permissions depend on the mode.
+- A native verifier checks the runtime tree before Python starts. The Python verifier then checks the full inventory. The runtime opens WAV files inside the sandbox and validates the filename, owner, permissions, link count, format, and size.
+- The benchmark uses a fictional script. Its monitor saves synthetic responses and performance data to the output file you specify.
 
-## Qué sigue fuera
+## Limits
 
-Los perfiles parten de permisos generales con denegaciones específicas. Se permite el acceso a servicios del sistema necesarios para Metal y a ciertos metadatos. El intérprete y bibliotecas nativas conservan carga dinámica. El aislamiento depende de macOS y de la disponibilidad de sandbox-exec. La demo, los comandos de desarrollo, el instalador y el monitor son programas del anfitrión.
+The profiles start with broad permissions and apply specific denials. They allow access to system services required by Metal and to some file metadata. The interpreter and native libraries retain dynamic loading capabilities. Isolation depends on macOS and the availability of `sandbox-exec`. The standalone demo, development commands, installer, and monitor run as host tools outside the engine sandbox.
 
-Las firmas ad hoc y las huellas incluidas permiten detectar cambios, pero el propietario de los archivos puede reemplazar también los verificadores. Conservar las huellas fuera del equipo mejora la comparación. Las actualizaciones de verificador y manifiesto se hacen en dos pasos. Una interrupción puede impedir el arranque.
+Ad hoc signatures and bundled hashes help detect changes. An account that owns the files can also replace the verifiers. Keep an independent copy of the hashes off the machine for comparison. Maintenance updates the verifier and manifest in separate steps. An interruption between those steps can prevent startup.
 
-La terminal puede conservar texto y nombres de archivos. El WAV de entrada permanece en disco. Un cierre forzado puede dejar temporales. Las reglas reconocen expresiones concretas y el modelo generativo puede equivocarse. No conectes sus respuestas directamente a acciones sensibles.
+Your terminal may retain text and filenames. WAV input stays on disk. Forced termination can leave temporary files behind. The rules recognize specific phrases, and the generative model can make mistakes. Keep sensitive actions under human control.
 
-## Informes
+## Reporting an issue
 
-Para errores sin información sensible, abre un issue con la versión, el entorno y un ejemplo inventado. No publiques grabaciones, credenciales, rutas personales ni datos de otras personas. Para hallazgos delicados utiliza un canal privado del mantenedor antes de compartir detalles.
+For routine bugs, open an issue with the version, environment, and a synthetic example. Keep recordings, credentials, personal paths, and other people's data out of public reports. For sensitive findings, contact the maintainer privately before sharing details.

@@ -1,40 +1,48 @@
-# Qué se midió y qué salió mal
+# Benchmark results and failure analysis
 
-[Inicio](../README.md) · [Ver las 48 respuestas](resultados.json) · [Leer los criterios](../tests/funcional.py)
+[Home](../README.md) · [All 48 responses](resultados.json) · [Scoring rules](../tests/funcional.py)
 
-Un MacBook Pro M1 Pro ejecutó el [mismo diálogo](../app/guion.json) con dos voces de entrada. El guion organiza un paseo, cambia el día y la hora, corrige la lista de alimentos, intercala una multiplicación y pide un resumen. El modelo recibe la transcripción del audio. Las frases originales solo se usan para generar el audio de entrada.
+A MacBook Pro with an M1 Pro chip ran the [same script](../app/guion.json) with two synthetic callers. The speaker plans an outing, changes the day and time, revises the food list, asks a multiplication question, and requests a summary. The language model receives the audio transcript. The original script supplies only the caller's speech.
 
-| Medida | Paulina → Lola | Lola → Lola |
+| Metric | Paulina → Lola | Lola → Lola |
 |---|---:|---:|
-| Criterios de contenido | 24 de 24 | 19 de 24 |
-| Mediana del tiempo hasta las primeras muestras | 766 ms | 560 ms |
-| Percentil 95 por rango | 1.594 ms | 696 ms |
-| Respuestas bajo un segundo | 21 | 23 |
-| Pico de memoria agregado estimado | 4,12 GiB | 4,10 GiB |
-| Tiempo de CPU acumulado | 64,4 s | 80,7 s |
-| Cortes en los turnos 3, 10, 14 y 20 | 182, 141, 147 y 153 ms | 143, 147, 139 y 151 ms |
-| Corte de una nueva síntesis del resumen | 283 ms | 247 ms |
+| Turns passing content checks | 24/24 | 19/24 |
+| Median time to first audio | 766 ms | 560 ms |
+| 95th percentile, nearest rank | 1,594 ms | 696 ms |
+| Responses under one second | 21 | 23 |
+| Estimated peak aggregate memory | 4.12 GiB | 4.10 GiB |
+| Total CPU time | 64.4 s | 80.7 s |
+| Interruption times on turns 3, 10, 14, and 20 | 182, 141, 147, 153 ms | 143, 147, 139, 151 ms |
+| Interruption during a fresh synthesis of the summary | 283 ms | 247 ms |
 
-## Cinco fallos que importan
+## Five failures with Lola as the caller
 
-Con Lola como entrada, el turno 7 terminó en «la play». En el 15 faltó el pan. El 16 dio sesenta y cuatro para siete por ocho. En el 23, «vamos en tren» recibió «vamos a entrar». En el 24, el resumen arrastró errores anteriores. El registro no basta para atribuir cada fallo al reconocimiento o al modelo de lenguaje.
+| Turn | What happened |
+|---|---|
+| 7 | The destination came back as “la play,” an incomplete rendering of “la playa” (the beach). |
+| 15 | The agent left bread off the food list. |
+| 16 | It answered 64 when asked for seven times eight. |
+| 23 | The caller said “vamos en tren” (we're taking the train). The agent replied “vamos a entrar” (we're going inside). |
+| 24 | The summary carried earlier mistakes forward, including the incomplete destination and missing bread. |
 
-El ensayo comprueba palabras esperadas y descarta algunos datos sustituidos. Una coincidencia no garantiza una respuesta correcta en todos sus matices. Las reglas se ajustaron durante el desarrollo con este escenario. Faltan pruebas independientes con distintas personas, ruido, acentos y pausas naturales.
+The logs cannot establish which errors came from transcription and which came from the language model. The checks look for expected words and reject some superseded facts. A passing turn can still contain inaccuracies. This scenario was used to tune the rules. Independent tests with different speakers, accents, background noise, and natural pauses are still needed.
 
-## Cómo leer los números
+## Interpreting the measurements
 
-- Se hizo una corrida por voz durante la preparación del paquete. Hubo otras tareas de instalación en la Mac durante parte de la prueba. No son estimaciones de la diferencia causal entre voces.
-- Se mide desde el final del búfer de entrada hasta la disponibilidad de las primeras muestras que superan el umbral del sintetizador. El silencio final de las entradas puede variar. El tiempo de arranque y el de generar la voz de entrada quedan fuera de esa cifra.
-- La CPU agrega trabajo de los procesos observados y excluye la GPU. El ensayo con Lola genera la entrada en la misma ejecución. Paulina prepara las entradas antes del ensayo. La memoria se estima por muestreo y puede contar recursos compartidos más de una vez.
-- Cuatro pruebas interrumpen una frase larga de control. La quinta vuelve a sintetizar el resumen. Cada una exige audio parcial, acuse de cancelación y menos muestras que en la síntesis completa. El motor vuelve a hablar después del corte.
-- El monitor no observó sockets en estas corridas. El muestreo no demuestra ausencia absoluta de comunicaciones. Consulta los [límites](../SECURITY.md).
+- Each voice ran once during packaging. Other installation tasks ran on the Mac during part of the test. The results cannot isolate the effect of voice choice.
+- Timing starts at the end of the input buffer and stops when synthesized samples first exceed the amplitude threshold. Trailing silence can vary. Startup time and caller audio generation are excluded.
+- CPU time sums work across observed processes and excludes the GPU. The Lola run generates caller audio during the benchmark. The Paulina run uses audio prepared at install time. Sampled memory estimates can count shared resources more than once.
+- Four tests interrupt a long control phrase. The fifth interrupts a new synthesis of the summary. Each test requires partial audio, a cancellation acknowledgment, and fewer samples than the uninterrupted control. The engine speaks again after cancellation.
+- The monitor observed no sockets during these runs. Sampling can miss activity between observations. See [security limits](../SECURITY.md).
 
-## Repetir
+## Repeating the benchmark
 
-Tras [instalar](instalacion.md), ejecuta desde la raíz del repositorio.
+After [installation](instalacion.md), run this from the repository root.
 
 ```bash
 python3.12 -I -B tools/medir.py resultado ../mi-ligero/iniciar
 ```
 
-Se guarda el JSON antes de comprobar los criterios finales. El monitor devuelve un estado de error ante fallos de contenido, cortes incompletos o resultados de red que requieran revisión. Con la voz por defecto es posible recibir un error de regresión con el ensayo completo. Inspecciona `report.errors` y `answer.rows` para localizarlo.
+The monitor saves the JSON before its final checks. It exits with an error if content checks fail, interruptions are incomplete, or network observations need review. With the default voice, a completed run can still report a regression. Inspect `report.errors` and `answer.rows` to locate the affected turns.
+
+The [published results](resultados.json) retain the original Spanish field names and responses. `voz` identifies the caller, `fallos` lists failed turns, `mediana` gives median latency in milliseconds, `rapidas` counts responses under one second, and `cortes` lists interruption times in milliseconds. Each entry in `resp` pairs a turn number (`turno`) with its response (`respuesta`) and latency (`ms`).
