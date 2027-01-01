@@ -1,0 +1,7 @@
+* text=auto
+tools/*-layout.json -text
+*.command text eol=lf
+iniciar text eol=lf
+tools/*-layout.json -whitespace
+native/*.patch -whitespace
+licenses/* -whitespace

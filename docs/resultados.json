@@ -1,0 +1,292 @@
+[
+  {
+    "voz": "Paulina",
+    "ok": 24,
+    "fallos": [],
+    "mediana": 766.0,
+    "p95": 1594,
+    "rapidas": 21,
+    "cortes": [
+      182,
+      141,
+      147,
+      153,
+      283
+    ],
+    "memoria": 4.12,
+    "cpu": 64.4,
+    "fd": 23789,
+    "sockets": 0,
+    "sin_dato": 5,
+    "resp": [
+      {
+        "turno": 1,
+        "respuesta": "Entendido, el sábado.",
+        "ms": 834
+      },
+      {
+        "turno": 2,
+        "respuesta": "Con Paula, el sábado.",
+        "ms": 861
+      },
+      {
+        "turno": 3,
+        "respuesta": "Ya, entonces el domingo.",
+        "ms": 780
+      },
+      {
+        "turno": 4,
+        "respuesta": "Vamos el domingo.",
+        "ms": 734
+      },
+      {
+        "turno": 5,
+        "respuesta": "La capital es París.",
+        "ms": 802
+      },
+      {
+        "turno": 6,
+        "respuesta": "Con Paula.",
+        "ms": 794
+      },
+      {
+        "turno": 7,
+        "respuesta": "El domingo a la playa.",
+        "ms": 751
+      },
+      {
+        "turno": 8,
+        "respuesta": "No me lo dijiste.",
+        "ms": 766
+      },
+      {
+        "turno": 9,
+        "respuesta": "Ya, las diez.",
+        "ms": 689
+      },
+      {
+        "turno": 10,
+        "respuesta": "Ya, las once.",
+        "ms": 726
+      },
+      {
+        "turno": 11,
+        "respuesta": "Salimos a las once.",
+        "ms": 688
+      },
+      {
+        "turno": 12,
+        "respuesta": "Pan y queso.",
+        "ms": 701
+      },
+      {
+        "turno": 13,
+        "respuesta": "Manzanas también.",
+        "ms": 728
+      },
+      {
+        "turno": 14,
+        "respuesta": "Jamón en vez de queso.",
+        "ms": 766
+      },
+      {
+        "turno": 15,
+        "respuesta": "Pan, jamón y manzanas.",
+        "ms": 782
+      },
+      {
+        "turno": 16,
+        "respuesta": "Cincuenta y seis.",
+        "ms": 1594
+      },
+      {
+        "turno": 17,
+        "respuesta": "A las once con Paula.",
+        "ms": 818
+      },
+      {
+        "turno": 18,
+        "respuesta": "Paula lleva la sombrilla.",
+        "ms": 745
+      },
+      {
+        "turno": 19,
+        "respuesta": "Paula.",
+        "ms": 672
+      },
+      {
+        "turno": 20,
+        "respuesta": "Ya, la llevas tú.",
+        "ms": 726
+      },
+      {
+        "turno": 21,
+        "respuesta": "Tú.",
+        "ms": 1663
+      },
+      {
+        "turno": 22,
+        "respuesta": "No me lo dijiste.",
+        "ms": 817
+      },
+      {
+        "turno": 23,
+        "respuesta": "En tren.",
+        "ms": 716
+      },
+      {
+        "turno": 24,
+        "respuesta": "El domingo a las once, con Paula, en tren a la playa, con pan, jamón, manzanas y tu sombrilla.",
+        "ms": 1215
+      }
+    ]
+  },
+  {
+    "voz": "Lola",
+    "ok": 19,
+    "fallos": [
+      7,
+      15,
+      16,
+      23,
+      24
+    ],
+    "mediana": 560.0,
+    "p95": 696,
+    "rapidas": 23,
+    "cortes": [
+      143,
+      147,
+      139,
+      151,
+      247
+    ],
+    "memoria": 4.1,
+    "cpu": 80.7,
+    "fd": 24548,
+    "sockets": 0,
+    "sin_dato": 4,
+    "resp": [
+      {
+        "turno": 1,
+        "respuesta": "Entendido, el sábado.",
+        "ms": 569
+      },
+      {
+        "turno": 2,
+        "respuesta": "Con Paula, el sábado.",
+        "ms": 636
+      },
+      {
+        "turno": 3,
+        "respuesta": "Ya, entonces el domingo.",
+        "ms": 580
+      },
+      {
+        "turno": 4,
+        "respuesta": "Vamos el domingo.",
+        "ms": 387
+      },
+      {
+        "turno": 5,
+        "respuesta": "La capital es París.",
+        "ms": 670
+      },
+      {
+        "turno": 6,
+        "respuesta": "Con Paula.",
+        "ms": 503
+      },
+      {
+        "turno": 7,
+        "respuesta": "El domingo a la play.",
+        "ms": 551
+      },
+      {
+        "turno": 8,
+        "respuesta": "No me lo dijiste.",
+        "ms": 621
+      },
+      {
+        "turno": 9,
+        "respuesta": "Ya, las diez.",
+        "ms": 544
+      },
+      {
+        "turno": 10,
+        "respuesta": "Ya, las once.",
+        "ms": 610
+      },
+      {
+        "turno": 11,
+        "respuesta": "Salimos a las once.",
+        "ms": 520
+      },
+      {
+        "turno": 12,
+        "respuesta": "Pan y queso.",
+        "ms": 513
+      },
+      {
+        "turno": 13,
+        "respuesta": "Manzanas también.",
+        "ms": 332
+      },
+      {
+        "turno": 14,
+        "respuesta": "Jamón en vez de queso.",
+        "ms": 594
+      },
+      {
+        "turno": 15,
+        "respuesta": "Jamón y manzanas.",
+        "ms": 424
+      },
+      {
+        "turno": 16,
+        "respuesta": "Sesenta y cuatro.",
+        "ms": 580
+      },
+      {
+        "turno": 17,
+        "respuesta": "A las once con Paula.",
+        "ms": 622
+      },
+      {
+        "turno": 18,
+        "respuesta": "Paula lleva la sombrilla.",
+        "ms": 523
+      },
+      {
+        "turno": 19,
+        "respuesta": "Paula.",
+        "ms": 306
+      },
+      {
+        "turno": 20,
+        "respuesta": "Ya, la llevas tú.",
+        "ms": 533
+      },
+      {
+        "turno": 21,
+        "respuesta": "Tú llevas la sombrilla.",
+        "ms": 645
+      },
+      {
+        "turno": 22,
+        "respuesta": "No me lo dijiste.",
+        "ms": 696
+      },
+      {
+        "turno": 23,
+        "respuesta": "Ya, vamos a entrar.",
+        "ms": 315
+      },
+      {
+        "turno": 24,
+        "respuesta": "El domingo a las once, con Paula, a la play, con jamón, manzanas y tú llevas la sombrilla.",
+        "ms": 1085
+      }
+    ]
+  }
+]

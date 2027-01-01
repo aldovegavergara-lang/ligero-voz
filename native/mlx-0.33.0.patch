@@ -1,0 +1,73 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -368,15 +368,6 @@
+ target_include_directories(
+   mlx PRIVATE $<BUILD_INTERFACE:${json_SOURCE_DIR}/single_include/nlohmann>)
+ 
+-# Add standalone JACCL library (RDMA over Thunderbolt distributed backend)
+-if(MLX_BUILD_CPU
+-   AND ${CMAKE_SYSTEM_NAME} MATCHES "Darwin"
+-   AND DEFINED MACOS_SDK_VERSION
+-   AND MACOS_SDK_VERSION VERSION_GREATER_EQUAL 26.2)
+-  add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/mlx/distributed/jaccl/lib
+-                   ${CMAKE_BINARY_DIR}/jaccl)
+-endif()
+-
+ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/mlx)
+ 
+ target_include_directories(
+--- a/mlx/backend/metal/CMakeLists.txt
++++ b/mlx/backend/metal/CMakeLists.txt
+@@ -161,7 +161,7 @@
+   set(MLX_METAL_PATH ${CMAKE_CURRENT_BINARY_DIR}/kernels/)
+ endif()
+ 
+-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/kernels)
++
+ 
+ target_compile_definitions(mlx
+                            PRIVATE METAL_PATH="${MLX_METAL_PATH}/mlx.metallib")
+--- a/mlx/distributed/CMakeLists.txt
++++ b/mlx/distributed/CMakeLists.txt
+@@ -4,10 +4,6 @@
+           ${CMAKE_CURRENT_SOURCE_DIR}/ops.cpp
+           ${CMAKE_CURRENT_SOURCE_DIR}/distributed.cpp)
+ 
+-if(MLX_BUILD_CPU AND NOT WIN32)
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/utils.cpp)
+-endif()
+-
+ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/mpi)
+ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/ring)
+ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/nccl)
+--- a/mlx/distributed/jaccl/CMakeLists.txt
++++ b/mlx/distributed/jaccl/CMakeLists.txt
+@@ -1,9 +1 @@
+-if(MLX_BUILD_CPU
+-   AND ${CMAKE_SYSTEM_NAME} MATCHES "Darwin"
+-   AND MACOS_SDK_VERSION VERSION_GREATER_EQUAL 26.2
+-   AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL 26.2)
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/jaccl.cpp)
+-  target_link_libraries(mlx PRIVATE jaccl)
+-else()
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/no_jaccl.cpp)
+-endif()
++target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/no_jaccl.cpp)
+--- a/mlx/distributed/mpi/CMakeLists.txt
++++ b/mlx/distributed/mpi/CMakeLists.txt
+@@ -1,5 +1 @@
+-if(MLX_BUILD_CPU)
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/mpi.cpp)
+-else()
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/no_mpi.cpp)
+-endif()
++target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/no_mpi.cpp)
+--- a/mlx/distributed/ring/CMakeLists.txt
++++ b/mlx/distributed/ring/CMakeLists.txt
+@@ -1,5 +1 @@
+-if(MLX_BUILD_CPU AND NOT WIN32)
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ring.cpp)
+-else()
+-  target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/no_ring.cpp)
+-endif()
++target_sources(mlx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/no_ring.cpp)

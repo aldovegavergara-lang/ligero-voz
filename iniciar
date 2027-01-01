@@ -1,0 +1,35 @@
+#!/bin/zsh -f
+set -eu
+umask 077
+cd "${0:A:h}"
+tmp=$(/usr/bin/mktemp -d /private/tmp/voz-XXXXXXXXXX)
+cleanup() {
+  [[ "$tmp" == /private/tmp/voz-?????????? ]] || return 1
+  /bin/rm -rf -- "$tmp"
+  [[ ! -e "$tmp" ]]
+}
+trap cleanup EXIT
+trap 'exit 1' TERM INT HUP
+base=(/usr/bin/env -i HOME="$tmp" TMPDIR="$tmp" PATH=/usr/bin:/bin LANG=en_US.UTF-8)
+wav=''
+if [[ ${1:-} == --wav ]];then
+  [[ $# == 2 && "$2" =~ '^[A-Za-z0-9_-]{1,96}\.wav$' ]] || exit 77
+  wav=$2
+  set -- --wav
+fi
+guard=('(version 1)(allow default)(deny mach-lookup)(import "system.sb")(deny mach-lookup (global-name "com.apple.analyticsd") (global-name "com.apple.analyticsd.messagetracer") (global-name "com.apple.diagnosticd") (global-name "com.apple.logd") (global-name "com.apple.logd.events") (global-name "com.apple.nsurlsessiond") (global-name "com.apple.nsurlsessiond_privileged") (global-name "com.apple.networkd") (global-name "com.apple.nehelper") (global-name "com.apple.trustd") (global-name "com.apple.securityd") (global-name "com.apple.cfpasteboard.daemon"))(deny network*)(deny file-read* file-write* process-exec)(allow file-read-metadata)(allow file-read* (subpath (param "ROOT")) (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share") (subpath "/dev") (subpath "/private/etc"))(allow process-exec (literal (param "PY")))')
+"${base[@]}" /usr/bin/sandbox-exec -D "ROOT=$PWD" -D "PY=$PWD/previo" -p "$guard" "$PWD/previo" </dev/null
+checked=$("${base[@]}" VOZ_WAV="$wav" /usr/bin/sandbox-exec -D "ROOT=$PWD" -D "PY=$PWD/env/bin/python" -p "$guard" "$PWD/env/bin/python" "$PWD/runner.py" "$@" </dev/null)
+seconds=${checked%%$'\n'*}
+policy=${checked#*$'\n'}
+[[ "$seconds" == <->.<-> && "$policy" == '(version 1)'* ]] || exit 77
+child=("${base[@]}" VOZ_WAV="$wav" CLANG_MODULE_CACHE_PATH="$tmp" XDG_CACHE_HOME="$tmp" TOKENIZERS_PARALLELISM=false OMP_WAIT_POLICY=PASSIVE OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 /usr/bin/sandbox-exec -p "$policy" "$PWD/env/bin/python" "$PWD/env/boot.py" "$PWD/app/sesion.py")
+if [[ ${1:-} == --texto || ${1:-} == --wav ]];then
+  "${child[@]}" "$@"
+else
+  result=$("${child[@]}" "$@")
+  cleanup
+  trap - EXIT
+  [[ "$result" == '{'*'}' ]] || exit 77
+  printf '%s,"verification_s":%s,"removed":true}\n' "${result%\}}" "$seconds"
+fi

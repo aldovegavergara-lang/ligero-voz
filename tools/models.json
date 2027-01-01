@@ -1,0 +1,42 @@
+[
+  {
+    "file": "base/tokenizer.json",
+    "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+  },
+  {
+    "file": "qwen/config.json",
+    "sha256": "39c9941ac3b547e89581530e1a9b3f00566c5ac328e7ca2b7b9c584d411d35ba"
+  },
+  {
+    "file": "qwen/model.safetensors",
+    "sha256": "45630dc72346fb628258a697b20c6d15761e28c608554bf014e3130f43c5933e"
+  },
+  {
+    "file": "qwen/tokenizer.json",
+    "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+  },
+  {
+    "file": "small/config.json",
+    "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+  },
+  {
+    "file": "small/model.bin",
+    "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+  },
+  {
+    "file": "small/vocabulary.txt",
+    "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+  },
+  {
+    "file": "voice/lola.safetensors",
+    "sha256": "967b8f08639345ff5ad1a912a5542fe421518c3f80b87d52078c6726348ab1e7"
+  },
+  {
+    "file": "voice/model.safetensors",
+    "sha256": "cc475916416e6b269ce9d68bdf0e46ec53ff19cbd39f67428761e81f925cca3a"
+  },
+  {
+    "file": "voice/tokenizer.json",
+    "sha256": "9ade09bbdc64ab2b59952b90773fa0890b780ece4fd5aef0d36a00c6ad5f0531"
+  }
+]
