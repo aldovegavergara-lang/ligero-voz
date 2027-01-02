@@ -1109,6 +1109,24 @@ All eight quiet controls passed. All 120 noisy prompts reached the test recogniz
 
 Under intense noise at standard speed and gain, exact matches increased from 12/60 to 15/60. One previously correct turn was lost. In runs E and F the raw transcript contained the expected arithmetic expression in 4/26 noisy sums and the filtered transcript in 3/26. Slowing the two-plus-two fixture did not recover any of its ten noisy repetitions across G and H. Keep the filter out of the normal app. Test capture quality before acting on uncertain speech. Retain the original interruption path and repeat with human speakers.
 
+### M58 · When to ask for a repeat
+
+Two additional five-turn room runs used the unguarded 1.6 test UI, one quiet opening and four loud prompts each. At normal speed 2/5 starts passed. The story failed to start correctly, so the stop was never exercised. With a slower two-plus-two fixture 3/5 starts passed. The app held playback after 324 ms and cancelled after 1.275 s from the beginning of the stop command, with no restart. It missed the following sum. Both runs had zero extra submissions. Noise alone also caused errors without an interruption.
+
+The optional clarity build flags a low-contrast window before a Personal request reaches the answer engine. It compares earlier 32 ms frame energy to the lower median of the last six quiet frames. Only windows with a background of at least 120 RMS in 16-bit samples are evaluated. Four earlier frames at least 10 dB above that estimate are sufficient to pass. This is a rough capture check. A speech pause or nonstationary noise can skew the estimate.
+
+The public probe measured the flag and raw recognition on the same live input. Each row excludes one passing quiet control. All 48 prompts including controls were detected with zero extras.
+
+| Synthetic voice | Background gain | Raw exact | Flagged mismatches | Flagged exact matches |
+|---|---:|---:|---:|---:|
+| Mónica | 0.055 | 0/15 | 15 | 0 |
+| Paulina | 0.012 | 15/15 | 0 | 0 |
+| Paulina | 0.055 | 5/15 | 10 | 5 |
+
+**Decision.** Keep both experiments off by default. The clarity check separated the tested noise levels but would have rejected every loud turn, including five correct transcripts. It cannot certify individual words. Reduce competing sound at capture first. Test a close microphone and independent noise source with human speakers before selecting a production policy. The same speakers produced the synthetic voice and background here.
+
+**Verification.** The opt-in UI test used a stub audio device. A low-contrast input triggered a visible retry in spoken and written modes without consuming a turn or playing audio. The next clear synthetic sum returned four. The UI test did not use the physical microphone. The separate room probe did. Fourteen signal checks passed. Mean check time on a synthetic 2.56 s window was about 27 microseconds across 5,000 iterations. This measures the check alone. The spectral filter passed bounds and unity reconstruction tests with address and undefined behavior sanitizers. The default source build passed local signature verification, loopback bind denial and rejection of three malformed recognizer frames.
+
 ## Roadmap
 
 | Priority | Next experiment | Acceptance evidence |
@@ -1143,3 +1161,4 @@ Keep IDs stable. For a new use case, add a requirement, a failure example and a 
 | 2027-01-02 / 1.4 + 1.5 trial | Personal on Apple Silicon | Test first-generation latency and bounded replay | M49–M52 | Recheck cold outliers, human voices and energy on battery. |
 | 2027-01-02 / 1.4 + 1.6 trial | Personal on Apple Silicon | Reuse immutable prompt state and classify playback interruptions | M53–M56 | Repeat with human voices and varied room acoustics. |
 | 2027-01-02 / 1.6 acoustic study | Local recognition probe | Compare signal processing on identical microphone captures | M57 | Check capture quality before acting. |
+| 2027-01-02 / 1.6 clarity trial | Personal | Measure false rejections and test visible retry | M58 | Keep disabled and validate with human speakers. |

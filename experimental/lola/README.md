@@ -67,3 +67,20 @@ LOLA_ROOM_TEST=1 out/LolaTest.app/Contents/MacOS/Lola
 The first prompt is a quiet control. Score the next 15 separately. Count a missed endpoint as a failure. Each `variants` bit reports an exact normalized transcript on the same captured turn. From left to right the versions are raw, shortened lead, spectral attenuation with shortened lead, pre-emphasis alone, pre-emphasis after shortening, pre-emphasis after attenuation and shortening, two alternate pre-emphasis strengths after shortening, and trimming both ends. `containsTail` only checks for a substring. It cannot prove a correct answer. `lowContrast` is a diagnostic flag.
 
 Use `VOICE=Mónica` during fixture preparation for the second voice. Set `MODERATE=1` or `LOW=1` at runtime for lower noise. `SLOW=1` changes only the two-plus-two fixture and `NEAR=1` increases fixture gain without touching system volume. The other Swift test entry points are development harnesses requiring their own local fixtures and build configuration.
+
+## Optional Personal retry experiment
+
+Build with `--clarity-trial` instead of `--noise-probe` to try a conservative, on-screen retry prompt. This build rejects a configured Codex socket. After interruption handling and before submitting a Personal request, it compares 32 ms frames against the lower median energy of six trailing quiet frames. If the floor reaches 120 RMS on signed 16-bit PCM, at least four earlier frames must exceed or equal ten times that energy. Otherwise the UI requests a repeat and keeps listening without consuming a turn. This is a visible warning only. No retry sound plays.
+
+A loud background can suppress legitimate input. This setting is unsuitable as a general confidence or authorization check. It does not change the interruption classifier, dictation or the meeting pipeline. No additional model runs. See [room results](../../docs/SDD.md#loud-noise).
+
+Run the following from this directory after a fresh clarity build. The UI check uses a stub audio device and a synthetic clear fixture after two rejected windows.
+
+```sh
+swiftc -O -D TESTING src/Clarity.swift tests/clarity/main.swift -o out/clarity-check
+out/clarity-check
+clang -O2 -fsanitize=address,undefined tests/noise/{filter,check}.c -framework Accelerate -o out/filter-check
+out/filter-check
+bash tests/noise/prepare.sh
+bash tests/clarity-ui/run.sh
+```

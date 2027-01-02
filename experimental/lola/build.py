@@ -62,10 +62,12 @@ def main():
     parser.add_argument("--tinyasr", type=Path, required=True)
     parser.add_argument("--profiles", type=Path, required=True)
     parser.add_argument("--codex-socket", default="")
-    parser.add_argument("--noise-probe", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--noise-probe", action="store_true")
+    group.add_argument("--clarity-trial", action="store_true")
     args = parser.parse_args()
-    if args.noise_probe and args.codex_socket:
-        parser.error("The acoustic probe is always offline")
+    if (args.noise_probe or args.clarity_trial) and args.codex_socket:
+        parser.error("Acoustic trials are always offline")
     tiny = args.tinyasr.resolve(strict=True)
     profiles = json.loads(args.profiles.read_text())
     os.chdir(Path(__file__).resolve().parent)
@@ -93,6 +95,8 @@ def main():
             run("codesign", "-s", "-", "-f", "-o", "runtime", out / binary)
             print(f'let {binary.lower()}Digest="{digest(out / binary)}"', file=f)
     sources = sorted(Path("src").glob("*.swift")) + sorted(Path("src/Meeting").glob("*.swift"))
+    if args.clarity_trial:
+        swift.extend(["-D", "LOLA_CLARITY_TRIAL"])
     if args.noise_probe:
         sources.remove(Path("src/main.swift"))
         sources.append(Path("tests/noise/main.swift"))

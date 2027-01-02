@@ -842,6 +842,18 @@ final class VoicePanel:NSObject {
         status.stringValue="Consultando en la Mac…"
         capture("")
         guard count<limit else {end();return}
+        #if LOLA_CLARITY_TRIAL
+        // The interruption verdict has already been applied. Do not forward
+        // the follow-up or consume a turn when the voice is masked by noise.
+        if space == .personal && mode.indexOfSelectedItem != 2 && Clarity.lowContrast(data) {
+            preview=nil
+            reject.isEnabled=false
+            question.stringValue="No distinguí bien tu voz del ruido."
+            presentAnswer("Acércate al micrófono y repite la frase, por favor.")
+            status.stringValue="●  Mucho ruido · Te escucho"
+            return
+        }
+        #endif
         resumes=0;forget=false;reject.isEnabled=mode.indexOfSelectedItem==0
         busy=true;discard=false;completed=false;count+=1
         if space == .personal {
