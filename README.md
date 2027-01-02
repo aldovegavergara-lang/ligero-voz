@@ -2,7 +2,9 @@
 
 **A local test bench for Spanish voice agents on Apple Silicon.** Can an agent remember a correction, answer quickly, and stop speaking when interrupted? Ligero Voz lets you test all three on your Mac.
 
-[Quick start](#quick-start) · [Voice setup](docs/instalacion.md) · [Architecture](docs/arquitectura.md) · [Benchmarks](docs/mediciones.md) · [Offline kit v0.2.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.2.0)
+[Quick start](#quick-start) · [Voice setup](docs/instalacion.md) · [Architecture](docs/arquitectura.md) · [Lola SDD (local prototype)](docs/SDD.md) · [Benchmarks](docs/mediciones.md) · [Offline kit v0.2.0](https://github.com/aldovegavergara-lang/ligero-voz/releases/tag/v0.2.0)
+
+**[Experimental Lola 1.6 source](experimental/lola/README.md)** brings Personal, Codex, Meetings and Dictation into one window. It needs separate, verified local runtimes. The instructions below still cover the released client.
 
 ## Talk to Lola on your Mac
 

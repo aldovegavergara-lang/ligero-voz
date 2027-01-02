@@ -1,0 +1,13 @@
+/out/
+*.app/
+*.jsonl
+*.local.json
+*.pcm
+*.tzf
+*.onnx
+*.o
+/profiles*.json
+
+/web/
+*.wav
+*.safetensors
